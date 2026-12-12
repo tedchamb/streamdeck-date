@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Date",
+  "UUID": "io.github.tedchamb.date",
+  "Version": "1.0.0.0",
+  "Author": "tedchamb",
+  "Description": "Show the current month and day on a Stream Deck key.",
+  "Icon": "imgs/plugin",
+  "Category": "Date",
+  "CategoryIcon": "imgs/calendar",
+  "Actions": [
+    {
+      "Name": "Today",
+      "UUID": "io.github.tedchamb.date.today",
+      "Tooltip": "Shows the local month and day. Updates automatically at midnight.",
+      "Icon": "imgs/calendar",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "States": [
+        {
+          "Image": "imgs/calendar",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ],
+  "CodePath": "bin/plugin.cjs",
+  "SDKVersion": 3,
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ]
+}

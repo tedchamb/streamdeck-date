@@ -1,0 +1,21 @@
+{
+  "name": "streamdeck-date",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Show the local month and day on a Stream Deck key.",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/plugin.ts --bundle --platform=node --target=node24 --outfile=io.github.tedchamb.date.sdPlugin/bin/plugin.cjs",
+    "test": "node --test src/date.test.ts",
+    "package": "npm run build && streamdeck pack io.github.tedchamb.date.sdPlugin --output dist --force --no-update-check"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.7"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.6",
+    "@types/node": "^24.19.4",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
