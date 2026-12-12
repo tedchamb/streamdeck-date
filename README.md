@@ -20,3 +20,5 @@ npm run package
 ```
 
 The package command type-checks, bundles, and validates the plugin, then writes the installer to `dist/`. To build without packaging, use `npm run build`.
+
+The [build workflow](.github/workflows/build.yml) runs these commands on pull requests and pushes to `main`. [Dependabot](.github/dependabot.yml) checks for npm and GitHub Actions updates weekly.
