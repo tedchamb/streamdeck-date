@@ -1,12 +1,18 @@
-import streamDeck, { action, SingletonAction, type WillAppearEvent } from "@elgato/streamdeck";
-import { dateImage, millisecondsUntilMidnight } from "./date.ts";
+import streamDeck, {
+  action, SingletonAction, type Action, type DidReceiveSettingsEvent, type WillAppearEvent,
+} from "@elgato/streamdeck";
+import { dateImage, millisecondsUntilMidnight, resolveStyles, type DateSettings } from "./date.ts";
 
 @action({ UUID: "io.github.tedchamb.date.today" })
-class Today extends SingletonAction {
+class Today extends SingletonAction<DateSettings> {
   private midnight?: NodeJS.Timeout;
 
-  override onWillAppear({ action }: WillAppearEvent) {
+  override onWillAppear({ action }: WillAppearEvent<DateSettings>) {
     this.refresh([action]);
+  }
+
+  override onDidReceiveSettings({ action }: DidReceiveSettingsEvent<DateSettings>) {
+    this.render(action, new Date());
   }
 
   override onWillDisappear() {
@@ -24,11 +30,19 @@ class Today extends SingletonAction {
     const now = new Date();
     this.midnight = setTimeout(() => this.refresh(), millisecondsUntilMidnight(now));
 
-    const image = dateImage(now);
     for (const key of actions) {
-      if (key.isKey()) {
-        key.setImage(image).catch((error) => streamDeck.logger.error("Failed to display the date", error));
-      }
+      this.render(key, now);
+    }
+  }
+
+  private render(key: Action<DateSettings>, now: Date) {
+    if (key.isKey()) {
+      key.getSettings()
+        .then((settings) => {
+          const styles = resolveStyles(settings, (warning) => streamDeck.logger.warn(warning));
+          return key.setImage(dateImage(now, styles));
+        })
+        .catch((error) => streamDeck.logger.error("Failed to display the date", error));
     }
   }
 }

@@ -9,6 +9,16 @@
 1. Double-click `io.github.tedchamb.date.streamDeckPlugin` and confirm installation in Stream Deck 7.1 or later.
 2. Drag **Today** from the **Date** category onto a key. Keep the default image so the plugin can update it.
 
+## Customize a key
+
+Select the key in Stream Deck and choose **Month** or **Day**. Changes appear in the preview and on the key immediately. Each key saves its own settings.
+
+- Pick a text or background color, or type a six-digit hex value such as `#214C82`.
+- Choose a suggested font or type the name of a font installed on your computer. Fonts are not bundled with the profile.
+- Adjust the size (8-48 px for the month, 8-108 px for the day) and toggle bold, italic, or underline. Wide fonts may need a smaller size.
+
+**Reset both** restores the original colors and fonts for both parts of the selected key.
+
 ## Build from source
 
 With Node.js 24 or later and npm:
