@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Show the local month and day on a Stream Deck key.",
+  "license": "MIT",
   "scripts": {
     "build": "tsc --noEmit && npm run build:plugin && npm run build:inspector",
     "build:plugin": "esbuild src/plugin.ts --bundle --platform=node --target=node24 --outfile=io.github.tedchamb.date.sdPlugin/bin/plugin.cjs",
