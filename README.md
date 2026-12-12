@@ -31,7 +31,9 @@ npm run package
 
 The package command type-checks, bundles, and validates the plugin, then writes the installer to `dist/`. To build without packaging, use `npm run build`.
 
-The [build workflow](.github/workflows/build.yml) runs these commands on pull requests and pushes to `main`. [Dependabot](.github/dependabot.yml) checks for npm and GitHub Actions updates weekly.
+The [build workflow](.github/workflows/build.yml) runs these commands on pull requests and pushes to `main`.
+
+[Dependabot](.github/dependabot.yml) checks for npm and GitHub Actions updates weekly. It waits at least three days after a release before proposing a version update. The cooldown does not apply to security updates.
 
 ## License
 
