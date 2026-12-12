@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Today</title>
+    <link rel="stylesheet" href="inspector.css">
+    <script defer src="../bin/inspector.js"></script>
+  </head>
+  <body>
+    <fieldset disabled>
+      <div class="toolbar">
+        <div class="segments" role="radiogroup" aria-label="Edit">
+          <label><input type="radio" name="part" id="month" checked><span>Month</span></label>
+          <label><input type="radio" name="part" id="day"><span>Day</span></label>
+        </div>
+        <button type="button" id="reset" title="Restore the original month and day styles">Reset both</button>
+      </div>
+
+      <div class="type">
+        <img width="76" height="76" alt="Date key preview">
+        <label>Font
+          <input id="font" list="fonts" required pattern=".*\S.*" autocomplete="off" spellcheck="false"
+                 title="Choose a suggestion or type an installed font name">
+        </label>
+        <label>Size (px)
+          <input id="size" type="number" required>
+        </label>
+        <div class="segments" role="group" aria-label="Text style">
+          <label title="Bold"><input type="checkbox" id="bold" aria-label="Bold"><span><b>B</b></span></label>
+          <label title="Italic"><input type="checkbox" id="italic" aria-label="Italic"><span><i>I</i></span></label>
+          <label title="Underline"><input type="checkbox" id="underline" aria-label="Underline"><span><u>U</u></span></label>
+        </div>
+      </div>
+
+      <div class="colors">
+        <div>
+          <label for="color">Text color</label>
+          <div class="color">
+            <input type="color" id="color">
+            <input id="colorHex" aria-label="Text hex color" pattern="#?[0-9a-fA-F]{6}" maxlength="7" required spellcheck="false">
+          </div>
+        </div>
+        <div>
+          <label for="background">Background</label>
+          <div class="color">
+            <input type="color" id="background">
+            <input id="backgroundHex" aria-label="Background hex color" pattern="#?[0-9a-fA-F]{6}" maxlength="7" required spellcheck="false">
+          </div>
+        </div>
+      </div>
+    </fieldset>
+    <p role="alert"></p>
+
+    <datalist id="fonts">
+      <option>Arial</option>
+      <option>Arial Black</option>
+      <option>Avenir Next</option>
+      <option>Calibri</option>
+      <option>Courier New</option>
+      <option>Georgia</option>
+      <option>Helvetica Neue</option>
+      <option>Impact</option>
+      <option>Menlo</option>
+      <option>Segoe UI</option>
+      <option>Tahoma</option>
+      <option>Times New Roman</option>
+      <option>Trebuchet MS</option>
+      <option>Verdana</option>
+    </datalist>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateImage, millisecondsUntilMidnight } from "./date.ts";
+import { dateImage, millisecondsUntilMidnight, resolveStyles } from "./date.ts";
 
 process.env.TZ = "America/New_York";
 
@@ -25,4 +25,38 @@ test("schedules the next local midnight across both daylight saving changes", ()
   const hour = 60 * 60 * 1000;
   assert.equal(millisecondsUntilMidnight(new Date(2026, 2, 8)), 23 * hour);
   assert.equal(millisecondsUntilMidnight(new Date(2026, 10, 1)), 25 * hour);
+});
+
+test("renders independent colors and typography for the month and day", () => {
+  const styles = resolveStyles({
+    month: { background: "#112233", color: "#ABCDEF", fontFamily: "Georgia", fontSize: 24, bold: false, italic: true },
+    day: { background: "#445566", color: "#FEDCBA", fontFamily: "Courier New", fontSize: 72, underline: true },
+  });
+  const svg = decodeURIComponent(dateImage(new Date(2026, 4, 3), styles));
+  assert.match(svg, /<path[^>]*fill="#112233"/);
+  assert.match(svg, /<rect[^>]*fill="#445566"/);
+  const [month, day] = svg.match(/<text\b[^>]*>[^<]+<\/text>/g) ?? [];
+  assert.ok(month && day);
+  assert.match(month, /fill="#ABCDEF"[^>]*font-family="Georgia"[^>]*font-size="24"/);
+  assert.match(month, /font-weight="normal"[^>]*font-style="italic">MAY/);
+  assert.match(day, /fill="#FEDCBA"[^>]*font-family="Courier New"[^>]*font-size="72"/);
+  assert.match(day, /font-weight="bold"[^>]*font-style="normal">3/);
+  assert.match(svg, /3<\/text><path [^>]*stroke="#FEDCBA"/);
+  assert.doesNotMatch(svg, /MAY<\/text><path/);
+});
+
+test("keeps special characters in a typed font name inside the SVG attribute", () => {
+  const styles = resolveStyles({ day: { fontFamily: 'A&B "Display" <Regular>' } });
+  const svg = decodeURIComponent(dateImage(new Date(), styles));
+  assert.ok(svg.includes('font-family="A&amp;B &quot;Display&quot; &lt;Regular&gt;"'));
+});
+
+test("reports invalid saved fields and restores only those fields to defaults", () => {
+  const warnings: string[] = [];
+  const styles = resolveStyles({
+    month: { color: "not a color", fontSize: 500, bold: false },
+    day: { fontFamily: "  ", italic: true },
+  }, (warning) => warnings.push(warning));
+  assert.equal(warnings.length, 3);
+  assert.deepEqual(styles, resolveStyles({ month: { bold: false }, day: { italic: true } }));
 });
