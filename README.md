@@ -6,7 +6,7 @@
 
 ## Install
 
-1. Double-click `io.github.tedchamb.date.streamDeckPlugin` and confirm installation in Stream Deck 7.1 or later.
+1. Download [io.github.tedchamb.date.streamDeckPlugin](https://github.com/tedchamb/streamdeck-date/releases/latest/download/io.github.tedchamb.date.streamDeckPlugin), double-click it, and confirm installation in Stream Deck 7.1 or later.
 2. Drag **Today** from the **Date** category onto a key. Keep the default image so the plugin can update it.
 
 ## Customize a key
@@ -31,7 +31,9 @@ npm run package
 
 The package command type-checks, bundles, and validates the plugin, then writes the installer to `dist/`. To build without packaging, use `npm run build`.
 
-The [build workflow](.github/workflows/build.yml) runs these commands on pull requests and pushes to `main`.
+The [build workflow](.github/workflows/build.yml) tests and packages the plugin on pull requests and pushes to `main`. Only pushes to `main` can publish a [GitHub release](https://github.com/tedchamb/streamdeck-date/releases).
+
+The first release uses the version in `package.json` (`v1.1.0`). After that, CI increments the patch version only when the files inside the installer change. It ignores ZIP timestamps and the generated version number. For example, `v1.1.1` ships with manifest version `1.1.1.0` without committing a version bump.
 
 [Dependabot](.github/dependabot.yml) checks for npm and GitHub Actions updates weekly. It waits at least three days after a release before proposing a version update. The cooldown does not apply to security updates.
 
