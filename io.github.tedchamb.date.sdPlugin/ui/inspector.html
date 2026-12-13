@@ -8,6 +8,15 @@
   </head>
   <body>
     <fieldset disabled>
+      <label class="press">On press
+        <select id="calendar">
+          <option value="none">Do nothing</option>
+          <option value="desktop">Desktop calendar</option>
+          <option value="google">Google Calendar (web)</option>
+          <option value="outlook">Outlook (web)</option>
+        </select>
+      </label>
+
       <div class="toolbar">
         <div class="segments" role="radiogroup" aria-label="Edit">
           <label><input type="radio" name="part" id="month" checked><span>Month</span></label>

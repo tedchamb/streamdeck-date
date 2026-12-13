@@ -9,6 +9,7 @@
 body { max-width: 420px; margin: 0 auto; padding: 8px; }
 fieldset, .type, .colors { display: grid; gap: 10px; }
 fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
+.press { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: center; }
 .toolbar, .segments, .color { display: flex; }
 .toolbar { gap: 10px; }
 .type { grid-template-columns: 76px 1fr 70px; gap: 6px 10px; }
@@ -18,7 +19,7 @@ img { grid-row: span 2; align-self: center; background: #111; border-radius: 12p
 .type > label, .colors label { display: block; min-width: 0; }
 .type > label input, .color { margin-top: 4px; }
 
-button, input, .segments span {
+button, input, select, .segments span {
   font: inherit;
   color: #f5f5f5;
   background: #424242;
@@ -28,7 +29,7 @@ button, input, .segments span {
   padding: 0 7px;
 }
 input { width: 100%; min-width: 0; }
-button, input[type="color"], .segments input { cursor: pointer; }
+button, input[type="color"], select, .segments input { cursor: pointer; }
 button:hover, .segments input:hover + span { background: #545454; }
 button:active { background: #383838; }
 .segments, .segments label { flex: 1; }

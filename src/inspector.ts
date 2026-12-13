@@ -1,12 +1,14 @@
+import type { RegistrationInfo } from "@elgato/streamdeck";
 import {
-  dateImage, maxFontSize, millisecondsUntilMidnight, minFontSize, resolveStyles,
-  type DatePart, type DateSettings,
+  dateImage, maxFontSize, millisecondsUntilMidnight, minFontSize, resolveCalendar, resolveStyles,
+  type Calendar, type DatePart, type DateSettings,
 } from "./date.ts";
 
 const editor = document.querySelector("fieldset")!;
 const preview = document.querySelector("img")!;
 const notice = document.querySelector("p")!;
 const reset = document.querySelector("button")!;
+const onPress = document.querySelector<HTMLSelectElement>("#calendar")!;
 const input = (id: string) => document.querySelector<HTMLInputElement>(`#${id}`)!;
 const font = input("font");
 const size = input("size");
@@ -15,7 +17,12 @@ const toggles = ["bold", "italic", "underline"] as const;
 const part = (): DatePart => input("month").checked ? "month" : "day";
 
 let styles = resolveStyles();
+let calendar: Calendar = "none";
 let midnight: number;
+
+function warn(message: string) {
+  notice.textContent = message;
+}
 
 function showPreview() {
   const now = new Date();
@@ -41,7 +48,9 @@ function showFields() {
 
 function load(settings: DateSettings) {
   notice.textContent = "";
-  styles = resolveStyles(settings, (warning) => { notice.textContent = warning; });
+  styles = resolveStyles(settings, warn);
+  calendar = resolveCalendar(settings.calendar, warn);
+  onPress.value = calendar;
   showFields();
   showPreview();
 }
@@ -64,7 +73,10 @@ type SettingsMessage = {
   payload: { settings: DateSettings };
 };
 
-function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string, _info: string, actionInfo: string) {
+function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string, info: string, actionInfo: string) {
+  const { application }: RegistrationInfo = JSON.parse(info);
+  onPress.querySelector("option[value=desktop]")!.textContent =
+    application.platform === "mac" ? "Apple Calendar" : "Outlook (classic)";
   const key: SettingsMessage = JSON.parse(actionInfo);
   load(key.payload.settings);
 
@@ -85,11 +97,17 @@ function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string
   };
 
   function save() {
-    socket.send(JSON.stringify({ event: "setSettings", action: key.action, context: uuid, payload: styles }));
+    const payload: DateSettings = { ...styles, calendar };
+    socket.send(JSON.stringify({ event: "setSettings", action: key.action, context: uuid, payload }));
   }
 
   editor.oninput = ({ target }) => {
     notice.textContent = "";
+    if (target === onPress) {
+      calendar = resolveCalendar(onPress.value, warn);
+      save();
+      return;
+    }
     if (target instanceof HTMLInputElement && target.name === "part") {
       showFields();
       return;
@@ -114,7 +132,7 @@ function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string
     save();
   };
   reset.onclick = () => {
-    load({});
+    load({ calendar });
     save();
   };
 }
