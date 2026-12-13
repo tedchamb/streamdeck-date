@@ -131,7 +131,13 @@ The package command type-checks, bundles, and validates the plugin, then writes 
 
 The [build workflow](.github/workflows/build.yml) tests and packages the plugin on pull requests and pushes to `main`. Only pushes to `main` can publish a [GitHub release](https://github.com/tedchamb/streamdeck-date/releases).
 
-The first release uses the version in `package.json` (`v1.1.0`). After that, CI increments the patch version only when the files inside the installer change. It ignores ZIP timestamps and the generated version number. For example, `v1.1.1` ships with manifest version `1.1.1.0` without committing a version bump.
+After the build and tests pass on a push to `main`, CI compares the files inside the new installer with the latest release, ignoring ZIP timestamps and the manifest version. It publishes only when they differ, so changes to source, dependencies, images, or UI files release, while changes to docs, tests, workflows, or the version alone don't. Pull requests never publish.
+
+A release uses the version committed in `package.json`, `package-lock.json`, and the manifest (`1.1.3` becomes tag `v1.1.3` and manifest version `1.1.3.0`). CI tags the commit it built, attaches the tested installer, and generates release notes. It then commits the next patch version to `main`, which doesn't start another release. To release a new minor or major version, set it in all three files before the change ships:
+
+```sh
+bash .github/set-version.sh 1.2.0
+```
 
 [Dependabot](.github/dependabot.yml) checks for npm and GitHub Actions updates weekly. It waits at least three days after a release before proposing a version update. The cooldown does not apply to security updates.
 
