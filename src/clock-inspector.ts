@@ -1,4 +1,4 @@
-import { clockSettings, type ClockSettings } from "./clock.ts";
+import { clockSettings, clockToggles, type ClockSettings } from "./clock.ts";
 import { initializeInspector } from "./inspector-common.ts";
 
 const form = document.querySelector<HTMLFormElement>("form")!;
@@ -6,9 +6,6 @@ const fieldset = form.querySelector("fieldset")!;
 const zones = document.querySelector<HTMLSelectElement>("#zone")!;
 const format = document.querySelector<HTMLSelectElement>("#format")!;
 const color = document.querySelector<HTMLInputElement>("#color")!;
-const showSeconds = document.querySelector<HTMLInputElement>('[name="showSeconds"]')!;
-const showDate = document.querySelector<HTMLInputElement>('[name="showDate"]')!;
-const showColons = document.querySelector<HTMLInputElement>('[name="showColons"]')!;
 const cities = document.createElement("optgroup");
 cities.label = "Time zones";
 for (const zone of Intl.supportedValuesOf("timeZone")) {
@@ -46,9 +43,9 @@ function connectElgatoStreamDeckSocket(
     zones.value = values.timeZone;
     format.value = values.hourFormat;
     color.value = values.color;
-    showSeconds.checked = values.showSeconds;
-    showDate.checked = values.showDate;
-    showColons.checked = values.showColons;
+    for (const name of clockToggles) {
+      document.querySelector<HTMLInputElement>(`[name="${name}"]`)!.checked = values[name];
+    }
   }
 
   display(action.payload.settings);
