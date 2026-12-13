@@ -46,6 +46,18 @@ test("a key can hide seconds and date, use 12-hour time, and distinguish midnigh
   });
 });
 
+test("a clock can omit just the hour's leading zero in either format", () => {
+  const clock = createClock({ showLeadingZero: false });
+  assert.equal(clock.read(new Date("2026-07-10T00:05:07Z")).time, "0:05:07");
+  assert.equal(clock.read(new Date("2026-07-10T09:05:07Z")).time, "9:05:07");
+  assert.equal(clock.read(new Date("2026-07-10T10:05:07Z")).time, "10:05:07");
+
+  const twelveHour = createClock({ hourFormat: "12", showLeadingZero: false, showSeconds: false });
+  const evening = twelveHour.read(new Date("2026-07-10T21:05:07Z"));
+  assert.equal(evening.time, "9:05");
+  assert.equal(evening.period, "PM");
+});
+
 test("a city's time and date use the same zone, including fractional offsets", () => {
   const reading = createClock({ timeZone: "Asia/Kathmandu" }).read(new Date("2026-07-10T18:30:00Z"));
   assert.equal(reading.time, "00:15:00");

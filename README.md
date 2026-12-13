@@ -20,7 +20,7 @@
 | --- | --- | --- |
 | **Display** | Month above the day | Time, zone, and optional date |
 | **Time zone** | Local only | UTC (default), local, or a named zone |
-| **Options** | Separate fonts, sizes, and colors | 12/24-hour time, color, seconds, and colons |
+| **Options** | Separate fonts, sizes, and colors | 12/24-hour time, color, seconds, colons, and leading zero |
 | **On press** | Open a calendar (off by default) | Display only |
 
 **Want the date and time on one key?** Use **UTC Clock** and leave **Show date** on. The date follows that clock's time zone. In the example above, it's still Saturday, December 12 in New York, but it's already Sunday, December 13 in UTC.
@@ -100,6 +100,7 @@ New keys show 24-hour UTC with seconds, colons, and the date. Here's how to show
 - **Show seconds:** The clock updates every second. Turn this off for larger hours and minutes that update once a minute.
 - **Show date:** Adds the weekday, day, and month in English, as in `SUN 13 DEC`. The date changes at midnight in the selected time zone.
 - **Show colons:** Turn this off to leave spaces between the numbers, as in `17 23` on the purple clock.
+- **Show leading zero:** Turn this off to show `9:05` instead of `09:05` in either time format. The time stays centered, and minutes and seconds keep both digits.
 
 <details>
 <summary><strong>Recreate the three clocks at the top</strong></summary>

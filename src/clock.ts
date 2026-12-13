@@ -4,8 +4,11 @@ export type ClockSettings = {
   showSeconds: boolean;
   showDate: boolean;
   showColons: boolean;
+  showLeadingZero: boolean;
   color: string;
 };
+
+export const clockToggles = ["showSeconds", "showDate", "showColons", "showLeadingZero"] as const;
 
 export const defaults: ClockSettings = Object.freeze({
   timeZone: "UTC",
@@ -13,6 +16,7 @@ export const defaults: ClockSettings = Object.freeze({
   showSeconds: true,
   showDate: true,
   showColons: true,
+  showLeadingZero: true,
   color: "#579aff",
 });
 
@@ -46,14 +50,11 @@ export function clockSettings(saved: Partial<ClockSettings> = {}): ClockSettings
   if (typeof saved.color === "string" && /^#[0-9a-f]{6}$/i.test(saved.color)) {
     settings.color = saved.color;
   }
-  if (typeof saved.showSeconds === "boolean") {
-    settings.showSeconds = saved.showSeconds;
-  }
-  if (typeof saved.showDate === "boolean") {
-    settings.showDate = saved.showDate;
-  }
-  if (typeof saved.showColons === "boolean") {
-    settings.showColons = saved.showColons;
+  for (const key of clockToggles) {
+    const value = saved[key];
+    if (typeof value === "boolean") {
+      settings[key] = value;
+    }
   }
 
   return settings;
@@ -86,7 +87,9 @@ export function createClock(saved?: Partial<ClockSettings>) {
 
       const parts = new Map(formatter.formatToParts(now).map(({ type, value }) => [type, value]));
       const part = (type: Intl.DateTimeFormatPartTypes) => parts.get(type) ?? "";
-      const time = [part("hour"), part("minute")];
+      // Intl can still pad a "numeric" hour in 24-hour mode.
+      const hour = part("hour");
+      const time = [settings.showLeadingZero ? hour : hour.replace(/^0/, ""), part("minute")];
       if (settings.showSeconds) {
         time.push(part("second"));
       }

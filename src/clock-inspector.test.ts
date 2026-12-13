@@ -10,6 +10,7 @@ test("the clock inspector shows the plugin version and saves settings through it
     write: false,
   });
   const seconds = { name: "showSeconds", type: "checkbox", checked: true };
+  const leadingZero = { name: "showLeadingZero", type: "checkbox", checked: false };
   const zones = { value: "", options: [{ value: "UTC" }], append() {} };
   const format = { value: "" };
   const color = { value: "" };
@@ -29,6 +30,7 @@ test("the clock inspector shows the plugin version and saves settings through it
       '[name="showSeconds"]': seconds,
       '[name="showDate"]': { checked: true },
       '[name="showColons"]': { checked: true },
+      '[name="showLeadingZero"]': leadingZero,
     } as Record<string, unknown>)[selector],
     createElement: () => ({ append() {} }),
   };
@@ -72,6 +74,9 @@ test("the clock inspector shows the plugin version and saves settings through it
   socket!.onopen!();
   seconds.checked = false;
   form.onchange!({ target: seconds });
+  assert.equal(leadingZero.checked, true);
+  leadingZero.checked = false;
+  form.onchange!({ target: leadingZero });
 
   assert.equal(footer.textContent, "Installed version: 1.2.3.0");
   assert.deepEqual(messages, [
@@ -81,6 +86,12 @@ test("the clock inspector shows the plugin version and saves settings through it
       action,
       context: "inspector-session",
       payload: { color: "#ff0000", showSeconds: false },
+    },
+    {
+      event: "setSettings",
+      action,
+      context: "inspector-session",
+      payload: { color: "#ff0000", showSeconds: false, showLeadingZero: false },
     },
   ]);
 });
