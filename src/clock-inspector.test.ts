@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { build } from "esbuild";
 
-test("clock settings save through the registered inspector ID and retain existing values", async () => {
+test("the clock inspector shows the plugin version and saves settings through its registered ID", async () => {
   const { outputFiles } = await build({
     entryPoints: ["src/clock-inspector.ts"],
     bundle: true,
@@ -14,6 +14,7 @@ test("clock settings save through the registered inspector ID and retain existin
   const format = { value: "" };
   const color = { value: "" };
   const fieldset = { disabled: true };
+  const footer = { textContent: "" };
   const form = {
     querySelector: () => fieldset,
     onchange: undefined as ((event: { target: typeof seconds }) => void) | undefined,
@@ -21,6 +22,7 @@ test("clock settings save through the registered inspector ID and retain existin
   const document = {
     querySelector: (selector: string) => ({
       form,
+      footer,
       "#zone": zones,
       "#format": format,
       "#color": color,
@@ -63,12 +65,15 @@ test("clock settings save through the registered inspector ID and retain existin
     context: "key-instance",
     payload: { settings: { color: "#ff0000" } },
   };
+  const info = { application: { version: "7.1.0.42" }, plugin: { version: "1.2.3.0" } };
   (window as { connectElgatoStreamDeckSocket?: (...args: string[]) => void })
-    .connectElgatoStreamDeckSocket!("1234", "inspector-session", "registerPropertyInspector", "{}", JSON.stringify(actionInfo));
+    .connectElgatoStreamDeckSocket!("1234", "inspector-session", "registerPropertyInspector",
+      JSON.stringify(info), JSON.stringify(actionInfo));
   socket!.onopen!();
   seconds.checked = false;
   form.onchange!({ target: seconds });
 
+  assert.equal(footer.textContent, "Installed version: 1.2.3.0");
   assert.deepEqual(messages, [
     { event: "registerPropertyInspector", uuid: "inspector-session" },
     {

@@ -1,4 +1,5 @@
 import { clockSettings, type ClockSettings } from "./clock.ts";
+import { initializeInspector } from "./inspector-common.ts";
 
 const form = document.querySelector<HTMLFormElement>("form")!;
 const fieldset = form.querySelector("fieldset")!;
@@ -28,9 +29,10 @@ function connectElgatoStreamDeckSocket(
   port: string,
   inspectorId: string,
   registerEvent: string,
-  _info: string,
+  info: string,
   actionInfo: string,
 ) {
+  initializeInspector(info);
   const action: SettingsMessage = JSON.parse(actionInfo);
   const socket = new WebSocket(`ws://127.0.0.1:${port}`);
   let saved: Partial<ClockSettings> = {};
