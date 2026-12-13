@@ -66,4 +66,7 @@ if git show-ref --verify --quiet "refs/tags/v$version"; then
   exit 1
 fi
 echo "Releasing v$version."
-echo "tag=v$version" >> "$GITHUB_OUTPUT"
+{
+  echo "tag=v$version"
+  echo "sha=$(git rev-parse HEAD)"
+} >> "$GITHUB_OUTPUT"

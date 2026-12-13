@@ -131,7 +131,7 @@ The package command type-checks, bundles, and validates the plugin, then writes 
 
 The [build workflow](.github/workflows/build.yml) tests and packages the plugin on pull requests and pushes to `main`. Only pushes to `main` can publish a [GitHub release](https://github.com/tedchamb/streamdeck-date/releases).
 
-After the build and tests pass on a push to `main`, CI compares the files inside the new installer with the latest release, ignoring ZIP timestamps and the manifest version. It publishes only when they differ, so changes to source, dependencies, images, or UI files release, while changes to docs, tests, workflows, or the version alone don't. Pull requests never publish.
+Runs on `main` wait for each other, and each one builds the latest commit on `main`. That way, a change pushed while a release is publishing ships in the next run instead of being skipped. After the build and tests pass on a push to `main`, CI compares the files inside the new installer with the latest release, ignoring ZIP timestamps and the manifest version. It publishes only when they differ, so changes to source, dependencies, images, or UI files release, while changes to docs, tests, workflows, or the version alone don't. Pull requests never publish.
 
 A release uses the version committed in `package.json`, `package-lock.json`, and the manifest (`1.1.3` becomes tag `v1.1.3` and manifest version `1.1.3.0`). CI tags the commit it built, attaches the tested installer, and generates release notes. It then commits the next patch version to `main`, which doesn't start another release. To release a new minor or major version, set it in all three files before the change ships:
 

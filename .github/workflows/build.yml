@@ -18,9 +18,13 @@ jobs:
     timeout-minutes: 10
     outputs:
       tag: ${{ steps.package.outputs.tag }}
+      sha: ${{ steps.package.outputs.sha }}
     steps:
+      # Pushes build the tip of main, so a push queued behind a release builds
+      # it along with the next version that release committed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'push' && 'main' || '' }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -62,9 +66,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.build.outputs.tag }}
+          SHA: ${{ needs.build.outputs.sha }}
         run: |
           gh release create "$TAG" "$RUNNER_TEMP/installer/io.github.tedchamb.date.streamDeckPlugin" \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
+            --repo "$GITHUB_REPOSITORY" --target "$SHA" --generate-notes
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
