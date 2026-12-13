@@ -1,9 +1,9 @@
 <h1 align="center">Stream Deck Date &amp; Time</h1>
 
-<p align="center">Today's date or a clock for your chosen time zone on an Elgato Stream Deck key.</p>
+<p align="center">See today's date, open your calendar, or compare time zones side by side on your Elgato Stream Deck.</p>
 
 <p align="center">
-  <img src="docs/key-styles.png" width="720" alt="DEC above 12 in five styles: the default red and white, mint on dark teal, gold and cream, violet, and black and white">
+  <img src="docs/date-and-time.png" width="720" alt="Two Today keys show DEC 12. Three clocks show 01:23:45 UTC on December 13, 8:23 PM local time on December 12, and 17:23 Pacific time without a colon.">
 </p>
 
 <p align="center">
@@ -14,24 +14,32 @@
   Stream Deck app 7.1+ &nbsp;&middot;&nbsp; macOS 12+ or Windows 10+
 </p>
 
-## At a glance
+## Choose an action
 
-- **Automatic refresh:** The date follows your computer's local clock. The clock can show UTC, local time, or a named time zone. Both update automatically and when your computer wakes.
-- **Fixed format:** January 7 appears as `JAN` above `7`. The month is always three letters in English. There's no leading zero, weekday, year, or time.
-- **Optional shortcut:** Press the key to jump to today in your chosen calendar, or leave it display-only. The date display works offline and doesn't read your events.
+| Feature | [Today](#today) | [UTC Clock](#utc-clock) |
+| --- | --- | --- |
+| **Display** | Month above the day | Time, zone, and optional date |
+| **Time zone** | Local only | UTC (default), local, or a named zone |
+| **Options** | Separate fonts, sizes, and colors | 12/24-hour time, color, seconds, and colons |
+| **On press** | Open a calendar (off by default) | Display only |
+
+**Want the date and time on one key?** Use **UTC Clock** and leave **Show date** on. The date follows that clock's time zone. In the example above, it's still Saturday, December 12 in New York, but it's already Sunday, December 13 in UTC.
+
+Both displays use your computer's clock and work offline without an account. They refresh when a key comes into view and when your computer wakes.
 
 ## Install
 
+Both actions work on regular keys, not dials, Multi Actions, or Key Logic actions.
+
 1. Double-click the downloaded `.streamDeckPlugin` file and confirm installation in the Stream Deck app.
-2. In the actions list, find **Date & Time** and drag **Today** or **UTC Clock** onto a key. The display appears immediately. Keep the default key image so the plugin can update it.
+2. In the actions list, find **Date & Time** and drag **Today** or **UTC Clock** onto a key. Keep the default key image so the plugin can update it.
+3. Select the key to customize it. Each key saves its own settings, so you can add a clock for each time zone or a date key for each calendar.
 
-If you already use the separate UTC Clock plugin, add **UTC Clock** from **Date & Time** and copy your settings over before removing the old plugin. Stream Deck treats it as a new action, so existing keys do not transfer automatically.
+**Upgrading?** Existing **Today** keys keep their settings. Keys from the standalone **UTC Clock** plugin don't transfer automatically. Add **UTC Clock** from **Date & Time** and copy your settings over before removing the old plugin.
 
-**Today** works on a regular key, not a dial or a Multi Action.
+## Today
 
-## Customize a key
-
-Select a **Today** key in Stream Deck. Each key saves its own calendar choice and style.
+January 7 appears as `JAN` above `7`. The month is always three letters in English, and the day has no leading zero. The key changes at local midnight. There's no weekday, year, or time on this key.
 
 <p align="center">
   <img src="docs/settings.png" width="420" alt="Today settings with the On press menu, live mint preview, and separate month and day styling controls">
@@ -39,11 +47,11 @@ Select a **Today** key in Stream Deck. Each key saves its own calendar choice an
 
 ### Open a calendar
 
-**On press** defaults to **Do nothing**, including on existing keys. Choose a calendar to jump to your computer's current local date each time you press the key.
+Leave **On press** set to **Do nothing** for a display-only key, or choose a calendar to open at today's local date. The plugin doesn't read or display your events.
 
 - **Apple Calendar** (macOS): Allow Stream Deck to control Calendar if macOS prompts for Automation permission.
 - **Outlook (classic)** (Windows): Requires the classic Outlook desktop app. For the new Outlook, use the web option.
-- **Google Calendar (web)** or **Outlook (web)** (both platforms): Opens the day in your default browser. You may need to sign in there.
+- **Google Calendar (web)** or **Outlook (web)** (both platforms): Opens the day in your default browser. You'll need an internet connection and may need to sign in.
 
 ### Style the date
 
@@ -55,12 +63,12 @@ Choose **Month** to edit the top band or **Day** to edit the number below it. Ch
 
 **Reset both** restores the original red-and-white design on the selected key without changing **On press**.
 
-### Configure the clock
-
-Select a **UTC Clock** key to choose UTC, your computer's local time, or a named time zone. Each clock key saves its own time zone, 12- or 24-hour format, digit color, and whether to show seconds, the date, and colons. The date on the clock uses the selected time zone.
+<p align="center">
+  <img src="docs/key-styles.png" width="720" alt="DEC above 12 in five styles: the default red and white, mint on dark teal, gold and cream, violet, and black and white">
+</p>
 
 <details>
-<summary><strong>Recreate the five looks above</strong></summary>
+<summary><strong>Recreate these five date styles</strong></summary>
 
 These are examples, not presets. Set the font on both parts, turn on **Bold**, and start with **36 px** for Month and **96 px** for Day. Each color pair lists the text color first, then the background.
 
@@ -73,6 +81,32 @@ These are examples, not presets. Set the font on both parts, turn on **Bold**, a
 | Mono | Courier New | `#101216` / `#F3F5F8` | `#F3F5F8` / `#101216` |
 
 For **Paper**, set the day to **98 px**. For **Violet**, turn on **Italic** for the day only.
+
+</details>
+
+## UTC Clock
+
+New keys show 24-hour UTC with seconds, colons, and the date. Here's how to show local time in 12-hour format without seconds:
+
+<p align="center">
+  <img src="docs/clock-settings.png" width="420" alt="UTC Clock settings: computer's local time, 12-hour format, gold digits, seconds off, date and colons on">
+</p>
+
+- **Time zone:** Choose UTC, **Computer's local time**, or a named zone such as **America/Los Angeles**. Named zones follow daylight saving changes. The key shows a short label such as `PST`, `PDT`, or a GMT offset rather than the city name.
+- **Format:** Choose **24-hour** or **12-hour (AM/PM)**. In 12-hour mode, AM or PM appears beside the zone above the digits.
+- **Digit color:** Pick a color for the time. The bundled digital font and black background are fixed.
+- **Show seconds:** The clock updates every second. Turn this off for larger hours and minutes that update once a minute.
+- **Show date:** Adds the weekday, day, and month in English, as in `SUN 13 DEC`. The date changes at midnight in the selected time zone.
+- **Show colons:** Turn this off to leave spaces between the numbers, as in `17 23` on the purple clock.
+
+<details>
+<summary><strong>Recreate the three clocks at the top</strong></summary>
+
+Start with a new **UTC Clock** on each key. All three show the same instant.
+
+- **UTC (blue):** Keep the defaults.
+- **LOCAL (gold):** Select **Computer's local time** and **12-hour (AM/PM)**, set the digits to `#FFCB72`, and turn off **Show seconds**. The example computer is set to New York.
+- **PST (purple):** Select **America/Los Angeles**, set the digits to `#BC9BFF`, and turn off **Show seconds**, **Show date**, and **Show colons**.
 
 </details>
 
