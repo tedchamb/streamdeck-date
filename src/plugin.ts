@@ -3,8 +3,11 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import streamDeck, {
   action, SingletonAction, type Action, type DidReceiveSettingsEvent, type KeyDownEvent, type WillAppearEvent,
+  type WillDisappearEvent,
 } from "@elgato/streamdeck";
 import { calendarUrl, dateImage, millisecondsUntilMidnight, resolveCalendar, resolveStyles, type DateSettings } from "./date.ts";
+import { createClock, type ClockSettings } from "./clock.ts";
+import { renderFace } from "./face.ts";
 
 const run = promisify(execFile);
 
@@ -101,7 +104,77 @@ class Today extends SingletonAction<DateSettings> {
   }
 }
 
+type VisibleClock = {
+  action: Action<ClockSettings>;
+  clock: ReturnType<typeof createClock>;
+  lastTick?: number;
+};
+
+@action({ UUID: "io.github.tedchamb.date.clock" })
+class Clock extends SingletonAction<ClockSettings> {
+  private readonly visible = new Map<string, VisibleClock>();
+  private timer: NodeJS.Timeout | undefined;
+
+  override onWillAppear({ action, payload }: WillAppearEvent<ClockSettings>) {
+    if (action.isKey()) {
+      this.visible.set(action.id, { action, clock: createClock(payload.settings) });
+      this.refresh();
+    }
+  }
+
+  override onDidReceiveSettings({ action, payload }: DidReceiveSettingsEvent<ClockSettings>) {
+    if (action.isKey() && this.visible.has(action.id)) {
+      this.visible.set(action.id, { action, clock: createClock(payload.settings) });
+      this.refresh();
+    }
+  }
+
+  override onWillDisappear({ action }: WillDisappearEvent<ClockSettings>) {
+    this.visible.delete(action.id);
+    this.refresh();
+  }
+
+  removeDevice(deviceId: string) {
+    for (const [id, key] of this.visible) {
+      if (key.action.device.id === deviceId) {
+        this.visible.delete(id);
+      }
+    }
+    this.refresh();
+  }
+
+  refresh(force = false) {
+    clearTimeout(this.timer);
+    const now = new Date();
+    let nextUpdate = Infinity;
+
+    for (const key of this.visible.values()) {
+      if (!key.action.isKey()) {
+        continue;
+      }
+      const interval = key.clock.settings.showSeconds ? 1000 : 60000;
+      const tick = Math.floor(now.getTime() / interval);
+      if (force || key.lastTick !== tick) {
+        const svg = renderFace(key.clock.read(now), key.clock.settings);
+        const image = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+        key.action.setImage(image)
+          .catch((error: unknown) => streamDeck.logger.error("Failed to display the clock", error));
+        key.lastTick = tick;
+      }
+      nextUpdate = Math.min(nextUpdate, (tick + 1) * interval);
+    }
+
+    if (Number.isFinite(nextUpdate)) {
+      this.timer = setTimeout(() => this.refresh(), Math.max(1, nextUpdate - Date.now()));
+    }
+  }
+}
+
 const today = new Today();
 streamDeck.actions.registerAction(today);
+const clock = new Clock();
+streamDeck.actions.registerAction(clock);
 streamDeck.system.onSystemDidWakeUp(() => today.refresh());
+streamDeck.system.onSystemDidWakeUp(() => clock.refresh(true));
+streamDeck.devices.onDeviceDidDisconnect(({ device }) => clock.removeDevice(device.id));
 streamDeck.connect();

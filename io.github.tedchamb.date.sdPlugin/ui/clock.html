@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clock settings</title>
+  <link rel="stylesheet" href="clock.css">
+  <script defer src="../bin/clock-inspector.js"></script>
+</head>
+<body>
+  <form>
+    <fieldset disabled>
+      <label for="zone">Time zone</label>
+      <select id="zone" name="timeZone">
+        <option value="UTC">UTC (Coordinated Universal Time)</option>
+        <option value="local">Computer's local time</option>
+      </select>
+      <label for="format">Format</label>
+      <select id="format" name="hourFormat">
+        <option value="24">24-hour</option>
+        <option value="12">12-hour (AM/PM)</option>
+      </select>
+      <label for="color">Digit color</label>
+      <input id="color" name="color" type="color">
+      <div class="options">
+        <label><input type="checkbox" name="showSeconds"> Show seconds</label>
+        <label><input type="checkbox" name="showDate"> Show date</label>
+        <label><input type="checkbox" name="showColons"> Show colons</label>
+      </div>
+    </fieldset>
+  </form>
+</body>
+</html>

@@ -1,0 +1,31 @@
+:root {
+  color-scheme: dark;
+  font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #d5d5d5;
+  background: #2d2d2d;
+}
+body { margin: 8px; }
+fieldset {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 7px 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+fieldset > label { text-align: right; }
+select, input[type="color"] {
+  min-width: 0;
+  height: 27px;
+  border: 1px solid #575757;
+  border-radius: 3px;
+  background: #414141;
+  color: #fff;
+  font: inherit;
+}
+select { padding-inline: 5px; }
+input[type="color"] { width: 50px; padding: 1px 3px; }
+.options { grid-column: 2; display: grid; gap: 5px; }
+.options label { display: flex; align-items: center; gap: 6px; }
+input[type="checkbox"] { margin: 0; }

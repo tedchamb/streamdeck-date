@@ -1,6 +1,6 @@
-<h1 align="center">Stream Deck Date</h1>
+<h1 align="center">Stream Deck Date &amp; Time</h1>
 
-<p align="center">Today's date on one Elgato Stream Deck key, with an optional shortcut to your calendar.</p>
+<p align="center">Today's date or a clock for your chosen time zone on an Elgato Stream Deck key.</p>
 
 <p align="center">
   <img src="docs/key-styles.png" width="720" alt="DEC above 12 in five styles: the default red and white, mint on dark teal, gold and cream, violet, and black and white">
@@ -16,14 +16,16 @@
 
 ## At a glance
 
-- **Automatic refresh:** The date follows your computer's local clock. It updates at midnight, when your computer wakes, and whenever the key comes into view.
+- **Automatic refresh:** The date follows your computer's local clock. The clock can show UTC, local time, or a named time zone. Both update automatically and when your computer wakes.
 - **Fixed format:** January 7 appears as `JAN` above `7`. The month is always three letters in English. There's no leading zero, weekday, year, or time.
 - **Optional shortcut:** Press the key to jump to today in your chosen calendar, or leave it display-only. The date display works offline and doesn't read your events.
 
 ## Install
 
 1. Double-click the downloaded `.streamDeckPlugin` file and confirm installation in the Stream Deck app.
-2. In the actions list, find **Date** and drag **Today** onto a key. The date appears immediately. Keep the default key image so the plugin can update it.
+2. In the actions list, find **Date & Time** and drag **Today** or **UTC Clock** onto a key. The display appears immediately. Keep the default key image so the plugin can update it.
+
+If you already use the separate UTC Clock plugin, add **UTC Clock** from **Date & Time** and copy your settings over before removing the old plugin. Stream Deck treats it as a new action, so existing keys do not transfer automatically.
 
 **Today** works on a regular key, not a dial or a Multi Action.
 
@@ -52,6 +54,10 @@ Choose **Month** to edit the top band or **Day** to edit the number below it. Ch
 - **Size:** Set the month to 8-48 px and the day to 8-108 px. If a wide font clips, reduce its size.
 
 **Reset both** restores the original red-and-white design on the selected key without changing **On press**.
+
+### Configure the clock
+
+Select a **UTC Clock** key to choose UTC, your computer's local time, or a named time zone. Each clock key saves its own time zone, 12- or 24-hour format, digit color, and whether to show seconds, the date, and colons. The date on the clock uses the selected time zone.
 
 <details>
 <summary><strong>Recreate the five looks above</strong></summary>
@@ -85,7 +91,7 @@ npm test
 npm run package
 ```
 
-The package command type-checks, bundles, and validates the plugin, then writes the installer to `dist/`. To build without packaging, use `npm run build`.
+The package command type-checks, bundles, and validates the plugin, then writes the installer to `dist/`. The clock's Aldrich digit outlines and third-party licenses are included. To build without packaging, use `npm run build`.
 
 ### Releases and dependencies
 
