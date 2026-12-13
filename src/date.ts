@@ -6,9 +6,30 @@ const defaults = {
 
 type TextStyle = typeof defaults.month;
 export type DatePart = keyof typeof defaults;
-export type DateSettings = Partial<Record<DatePart, Partial<TextStyle>>>;
+const calendars = ["none", "desktop", "google", "outlook"] as const;
+export type Calendar = typeof calendars[number];
+export type DateSettings = Partial<Record<DatePart, Partial<TextStyle>>> & { calendar?: Calendar };
 export const minFontSize = 8;
 export const maxFontSize = { month: 48, day: 108 };
+
+export function resolveCalendar(value: unknown, warn: (message: string) => void = console.warn): Calendar {
+  if (value === undefined) {
+    return "none";
+  }
+  const calendar = calendars.find((option) => option === value);
+  if (!calendar) {
+    warn("Invalid calendar selection. Using Do nothing.");
+    return "none";
+  }
+  return calendar;
+}
+
+export function calendarUrl(calendar: "google" | "outlook", date: Date): string {
+  const base = calendar === "google"
+    ? "https://calendar.google.com/calendar/r/day"
+    : "https://outlook.office.com/calendar/view/day";
+  return `${base}/${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
+}
 
 export function resolveStyles(settings: DateSettings = {}, warn: (message: string) => void = console.warn) {
   function resolve(part: DatePart): TextStyle {

@@ -1,6 +1,6 @@
 <h1 align="center">Stream Deck Date</h1>
 
-<p align="center">See today's date on one Elgato Stream Deck key. Style the month and day separately.</p>
+<p align="center">Today's date on one Elgato Stream Deck key, with an optional shortcut to your calendar.</p>
 
 <p align="center">
   <img src="docs/key-styles.png" width="720" alt="DEC above 12 in five styles: the default red and white, mint on dark teal, gold and cream, violet, and black and white">
@@ -18,7 +18,7 @@
 
 - **Automatic refresh:** The date follows your computer's local clock. It updates at midnight, when your computer wakes, and whenever the key comes into view.
 - **Fixed format:** January 7 appears as `JAN` above `7`. The month is always three letters in English. There's no leading zero, weekday, year, or time.
-- **Display only:** Pressing the key has no effect. The plugin works offline without an account or access to your calendar.
+- **Optional shortcut:** Press the key to jump to today in your chosen calendar, or leave it display-only. The date display works offline and doesn't read your events.
 
 ## Install
 
@@ -29,17 +29,29 @@
 
 ## Customize a key
 
-Select the key in Stream Deck. Choose **Month** to edit the top band or **Day** to edit the number below it. Changes appear immediately in the preview and on your deck. Each key saves its own settings.
+Select a **Today** key in Stream Deck. Each key saves its own calendar choice and style.
 
 <p align="center">
-  <img src="docs/settings.png" width="420" alt="Today settings with Month selected, a live mint preview, font and size fields, text styles, and separate text and background colors">
+  <img src="docs/settings.png" width="420" alt="Today settings with the On press menu, live mint preview, and separate month and day styling controls">
 </p>
+
+### Open a calendar
+
+**On press** defaults to **Do nothing**, including on existing keys. Choose a calendar to jump to your computer's current local date each time you press the key.
+
+- **Apple Calendar** (macOS): Allow Stream Deck to control Calendar if macOS prompts for Automation permission.
+- **Outlook (classic)** (Windows): Requires the classic Outlook desktop app. For the new Outlook, use the web option.
+- **Google Calendar (web)** or **Outlook (web)** (both platforms): Opens the day in your default browser. You may need to sign in there.
+
+### Style the date
+
+Choose **Month** to edit the top band or **Day** to edit the number below it. Changes appear immediately in the preview and on your deck.
 
 - **Colors:** Pick text and background colors or enter six-digit hex values such as `#6CE5CA`.
 - **Font:** Choose a suggestion or type a font name. Toggle bold, italic, and underline independently. Install custom fonts on each computer that uses the profile.
 - **Size:** Set the month to 8-48 px and the day to 8-108 px. If a wide font clips, reduce its size.
 
-**Reset both** restores the original red-and-white design on the selected key only.
+**Reset both** restores the original red-and-white design on the selected key without changing **On press**.
 
 <details>
 <summary><strong>Recreate the five looks above</strong></summary>

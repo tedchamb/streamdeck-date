@@ -1,7 +1,43 @@
+import { execFile } from "node:child_process";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import streamDeck, {
-  action, SingletonAction, type Action, type DidReceiveSettingsEvent, type WillAppearEvent,
+  action, SingletonAction, type Action, type DidReceiveSettingsEvent, type KeyDownEvent, type WillAppearEvent,
 } from "@elgato/streamdeck";
-import { dateImage, millisecondsUntilMidnight, resolveStyles, type DateSettings } from "./date.ts";
+import { calendarUrl, dateImage, millisecondsUntilMidnight, resolveCalendar, resolveStyles, type DateSettings } from "./date.ts";
+
+const run = promisify(execFile);
+
+async function openDesktopCalendar() {
+  if (process.platform === "darwin") {
+    await run("/usr/bin/osascript", ["-e", `tell application id "com.apple.iCal"
+      activate
+      view calendar at current date
+    end tell`]);
+    return;
+  }
+
+  if (process.platform === "win32" && process.env.SystemRoot) {
+    const powershell = join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    await run(powershell, ["-NoProfile", "-NonInteractive", "-Command", `
+      $ErrorActionPreference = 'Stop'
+      $outlook = New-Object -ComObject Outlook.Application
+      $calendar = $outlook.Session.GetDefaultFolder(9) # olFolderCalendar
+      $window = $outlook.ActiveExplorer()
+      if ($null -eq $window) {
+        $window = $calendar.GetExplorer()
+        $window.Display()
+      } else {
+        $window.CurrentFolder = $calendar
+      }
+      $window.CurrentView.GoToDate([DateTime]::Today)
+      $window.Activate()
+    `], { windowsHide: true });
+    return;
+  }
+
+  throw new Error("The desktop calendar is unavailable on this system.");
+}
 
 @action({ UUID: "io.github.tedchamb.date.today" })
 class Today extends SingletonAction<DateSettings> {
@@ -13,6 +49,24 @@ class Today extends SingletonAction<DateSettings> {
 
   override onDidReceiveSettings({ action }: DidReceiveSettingsEvent<DateSettings>) {
     this.render(action, new Date());
+  }
+
+  override async onKeyDown({ action, payload }: KeyDownEvent<DateSettings>) {
+    const calendar = resolveCalendar(payload.settings.calendar, (message) => streamDeck.logger.warn(message));
+    if (calendar === "none") {
+      return;
+    }
+
+    try {
+      if (calendar === "desktop") {
+        await openDesktopCalendar();
+      } else {
+        await streamDeck.system.openUrl(calendarUrl(calendar, new Date()));
+      }
+    } catch (error) {
+      streamDeck.logger.error("Failed to open today's calendar", error);
+      await action.showAlert();
+    }
   }
 
   override onWillDisappear() {

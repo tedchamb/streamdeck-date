@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateImage, millisecondsUntilMidnight, resolveStyles } from "./date.ts";
+import { calendarUrl, dateImage, millisecondsUntilMidnight, resolveCalendar, resolveStyles } from "./date.ts";
 
 process.env.TZ = "America/New_York";
 
@@ -11,6 +11,25 @@ function labels(date: Date) {
 
 test("shows the local month and day even when UTC is already in March", () => {
   assert.deepEqual(labels(new Date("2024-03-01T03:00:00Z")), ["FEB", "29"]);
+});
+
+test("keys without a valid calendar stay display-only", () => {
+  const warnings: string[] = [];
+  const warn = (message: string) => warnings.push(message);
+  assert.equal(resolveCalendar(undefined, warn), "none");
+  assert.equal(resolveCalendar("none", warn), "none");
+  assert.equal(warnings.length, 0);
+  assert.equal(resolveCalendar("https://example.com", warn), "none");
+  assert.equal(warnings.length, 1);
+});
+
+test("calendar links follow the displayed local day across midnight, not the UTC date", () => {
+  const before = new Date("2027-01-01T04:59:59Z");
+  const after = new Date("2027-01-01T05:00:00Z");
+  assert.equal(calendarUrl("google", before), "https://calendar.google.com/calendar/r/day/2026/12/31");
+  assert.equal(calendarUrl("outlook", before), "https://outlook.office.com/calendar/view/day/2026/12/31");
+  assert.equal(calendarUrl("google", after), "https://calendar.google.com/calendar/r/day/2027/1/1");
+  assert.equal(calendarUrl("outlook", after), "https://outlook.office.com/calendar/view/day/2027/1/1");
 });
 
 test("switches to the new month and an unpadded day at local midnight", () => {

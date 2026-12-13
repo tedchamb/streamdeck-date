@@ -4,7 +4,7 @@
   "UUID": "io.github.tedchamb.date",
   "Version": "1.1.0.0",
   "Author": "tedchamb",
-  "Description": "Show the current month and day on a Stream Deck key.",
+  "Description": "Show the local date and optionally open your calendar to today.",
   "Icon": "imgs/plugin",
   "Category": "Date",
   "CategoryIcon": "imgs/calendar",
@@ -12,7 +12,7 @@
     {
       "Name": "Today",
       "UUID": "io.github.tedchamb.date.today",
-      "Tooltip": "Shows the local month and day. Updates automatically at midnight.",
+      "Tooltip": "Shows the local date and updates at midnight. Set On press to show today in your calendar.",
       "PropertyInspectorPath": "ui/inspector.html",
       "Icon": "imgs/calendar",
       "Controllers": [
