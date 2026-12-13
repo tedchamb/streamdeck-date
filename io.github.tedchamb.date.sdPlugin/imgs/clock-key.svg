@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <rect width="72" height="72" fill="#000"/>
+  <g fill="none" stroke="#579aff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="36" cy="26" r="17"/>
+    <path d="M36 14v12l8 5"/>
+  </g>
+  <text x="36" y="62" text-anchor="middle" fill="#e6eaf0" font-family="Arial, sans-serif" font-size="16" font-weight="bold">UTC</text>
+</svg>

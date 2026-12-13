@@ -1,12 +1,12 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
-  "Name": "Date",
+  "Name": "Date & Time",
   "UUID": "io.github.tedchamb.date",
   "Version": "1.1.0.0",
   "Author": "tedchamb",
-  "Description": "Show the local date and optionally open your calendar to today.",
+  "Description": "Show today's date or a clock for your chosen time zone.",
   "Icon": "imgs/plugin",
-  "Category": "Date",
+  "Category": "Date & Time",
   "CategoryIcon": "imgs/calendar",
   "Actions": [
     {
@@ -24,6 +24,25 @@
       "States": [
         {
           "Image": "imgs/calendar",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "UTC Clock",
+      "UUID": "io.github.tedchamb.date.clock",
+      "Tooltip": "Display the current time in UTC or another time zone.",
+      "PropertyInspectorPath": "ui/clock.html",
+      "Icon": "imgs/clock",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "States": [
+        {
+          "Image": "imgs/clock-key",
           "ShowTitle": false
         }
       ]
