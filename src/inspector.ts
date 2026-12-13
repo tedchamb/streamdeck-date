@@ -1,8 +1,8 @@
-import type { RegistrationInfo } from "@elgato/streamdeck";
 import {
   dateImage, maxFontSize, millisecondsUntilMidnight, minFontSize, resolveCalendar, resolveStyles,
   type Calendar, type DatePart, type DateSettings,
 } from "./date.ts";
+import { initializeInspector } from "./inspector-common.ts";
 
 const editor = document.querySelector("fieldset")!;
 const preview = document.querySelector("img")!;
@@ -74,7 +74,7 @@ type SettingsMessage = {
 };
 
 function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string, info: string, actionInfo: string) {
-  const { application }: RegistrationInfo = JSON.parse(info);
+  const { application } = initializeInspector(info);
   onPress.querySelector("option[value=desktop]")!.textContent =
     application.platform === "mac" ? "Apple Calendar" : "Outlook (classic)";
   const key: SettingsMessage = JSON.parse(actionInfo);

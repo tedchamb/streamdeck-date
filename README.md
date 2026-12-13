@@ -35,6 +35,8 @@ Both actions work on regular keys, not dials, Multi Actions, or Key Logic action
 2. In the actions list, find **Date & Time** and drag **Today** or **UTC Clock** onto a key. Keep the default key image so the plugin can update it.
 3. Select the key to customize it. Each key saves its own settings, so you can add a clock for each time zone or a date key for each calendar.
 
+To check which plugin version you have, look for **Installed version** at the bottom of either action's settings.
+
 **Upgrading?** Existing **Today** keys keep their settings. Keys from the standalone **UTC Clock** plugin don't transfer automatically. Add **UTC Clock** from **Date & Time** and copy your settings over before removing the old plugin.
 
 ## Today

@@ -1,0 +1,7 @@
+footer {
+  margin-top: 10px;
+  color: #aaa;
+  font-size: 11px;
+  text-align: center;
+}
+footer:empty { display: none; }
