@@ -134,22 +134,15 @@ class Clock extends SingletonAction<ClockSettings> {
     this.refresh();
   }
 
-  removeDevice(deviceId: string) {
-    for (const [id, key] of this.visible) {
-      if (key.action.device.id === deviceId) {
-        this.visible.delete(id);
-      }
-    }
-    this.refresh();
-  }
-
+  // Stream Deck disconnects devices while the computer sleeps but doesn't send willAppear again on
+  // reconnect, so keys stay in `visible` and pause until their device is back.
   refresh(force = false) {
     clearTimeout(this.timer);
     const now = new Date();
     let nextUpdate = Infinity;
 
     for (const key of this.visible.values()) {
-      if (!key.action.isKey()) {
+      if (!key.action.isKey() || !key.action.device.isConnected) {
         continue;
       }
       const interval = key.clock.settings.showSeconds ? 1000 : 60000;
@@ -176,5 +169,6 @@ const clock = new Clock();
 streamDeck.actions.registerAction(clock);
 streamDeck.system.onSystemDidWakeUp(() => today.refresh());
 streamDeck.system.onSystemDidWakeUp(() => clock.refresh(true));
-streamDeck.devices.onDeviceDidDisconnect(({ device }) => clock.removeDevice(device.id));
+streamDeck.devices.onDeviceDidConnect(() => clock.refresh(true));
+streamDeck.devices.onDeviceDidDisconnect(() => clock.refresh());
 streamDeck.connect();
