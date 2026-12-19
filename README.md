@@ -146,4 +146,4 @@ bash .github/set-version.sh 1.2.0
 
 </details>
 
-[Report an issue](https://github.com/tedchamb/streamdeck-date/issues) &middot; [MIT License](LICENSE)
+[Report a security concern privately](SECURITY.md) &middot; [Report a non-security issue](https://github.com/tedchamb/streamdeck-date/issues) &middot; [MIT License](LICENSE)
