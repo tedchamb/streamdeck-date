@@ -11,7 +11,7 @@
     "package": "npm run build && streamdeck pack io.github.tedchamb.date.sdPlugin --output dist --force --no-update-check"
   },
   "dependencies": {
-    "@elgato/streamdeck": "^3.0.7"
+    "@elgato/streamdeck": "^3.0.8"
   },
   "devDependencies": {
     "@elgato/cli": "^1.10.7",
