@@ -2,7 +2,7 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "Date & Time",
   "UUID": "io.github.tedchamb.date",
-  "Version": "1.1.7.0",
+  "Version": "1.1.8.0",
   "Author": "tedchamb",
   "Description": "Show today's date or a clock for your chosen time zone.",
   "Icon": "imgs/plugin",
