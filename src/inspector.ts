@@ -19,6 +19,7 @@ const part = (): DatePart => input("month").checked ? "month" : "day";
 let styles = resolveStyles();
 let calendar: Calendar = "none";
 let midnight: number;
+let closeInspector: (() => void) | undefined;
 
 function warn(message: string) {
   notice.textContent = message;
@@ -74,6 +75,8 @@ type SettingsMessage = {
 };
 
 function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string, info: string, actionInfo: string) {
+  closeInspector?.();
+  editor.disabled = true;
   const { application } = initializeInspector(info);
   onPress.querySelector("option[value=desktop]")!.textContent =
     application.platform === "mac" ? "Apple Calendar" : "Outlook (classic)";
@@ -81,6 +84,7 @@ function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string
   load(key.payload.settings);
 
   const socket = new WebSocket(`ws://127.0.0.1:${port}`);
+  let pendingSave: number | undefined;
   socket.onopen = () => {
     socket.send(JSON.stringify({ event, uuid }));
     editor.disabled = false;
@@ -88,18 +92,41 @@ function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string
   socket.onmessage = ({ data }) => {
     const message: SettingsMessage = JSON.parse(data);
     if (message.event === "didReceiveSettings" && message.context === key.context) {
+      cancelSave();
       load(message.payload.settings);
     }
   };
   socket.onclose = socket.onerror = () => {
+    cancelSave();
     editor.disabled = true;
     notice.textContent = "Disconnected from Stream Deck. Select the key again to edit it.";
   };
 
+  function cancelSave() {
+    window.clearTimeout(pendingSave);
+    pendingSave = undefined;
+  }
+
   function save() {
+    cancelSave();
     const payload: DateSettings = { ...styles, calendar };
     socket.send(JSON.stringify({ event: "setSettings", action: key.action, context: uuid, payload }));
   }
+
+  function flushSave() {
+    if (pendingSave !== undefined) save();
+  }
+
+  closeInspector = () => {
+    flushSave();
+    socket.onopen = socket.onmessage = socket.onclose = socket.onerror = null;
+    socket.close();
+  };
+  editor.onchange = flushSave;
+  window.onblur = window.onpagehide = flushSave;
+  document.onvisibilitychange = () => {
+    if (document.hidden) flushSave();
+  };
 
   editor.oninput = ({ target }) => {
     notice.textContent = "";
@@ -109,6 +136,7 @@ function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string
       return;
     }
     if (target instanceof HTMLInputElement && target.name === "part") {
+      flushSave();
       showFields();
       return;
     }
@@ -129,7 +157,8 @@ function connectElgatoStreamDeckSocket(port: string, uuid: string, event: string
       style[key] = input(key).value.toUpperCase();
     }
     showPreview();
-    save();
+    // Keep the preview immediate while sending the latest style at most every 50 ms during a drag.
+    pendingSave ??= window.setTimeout(save, 50);
   };
   reset.onclick = () => {
     load({ calendar });
