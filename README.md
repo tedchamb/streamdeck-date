@@ -57,7 +57,7 @@ Leave **On press** set to **Do nothing** for a display-only key, or choose a cal
 
 ### Style the date
 
-Choose **Month** to edit the top band or **Day** to edit the number below it. Changes appear immediately in the preview and on your deck.
+Choose **Month** to edit the top band or **Day** to edit the number below it. The preview updates immediately, and your deck follows as you edit.
 
 - **Colors:** Pick text and background colors or enter six-digit hex values such as `#6CE5CA`.
 - **Font:** Choose a suggestion or type a font name. Toggle bold, italic, and underline independently. Install custom fonts on each computer that uses the profile.

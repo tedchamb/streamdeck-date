@@ -45,13 +45,14 @@ async function openDesktopCalendar() {
 @action({ UUID: "io.github.tedchamb.date.today" })
 class Today extends SingletonAction<DateSettings> {
   private midnight?: NodeJS.Timeout;
+  private readonly lastImage = new WeakMap<Action<DateSettings>, string>();
 
   override onWillAppear({ action }: WillAppearEvent<DateSettings>) {
     this.refresh([action]);
   }
 
   override onDidReceiveSettings({ action }: DidReceiveSettingsEvent<DateSettings>) {
-    this.render(action, new Date());
+    this.render(action, new Date(), true);
   }
 
   override async onKeyDown({ action, payload }: KeyDownEvent<DateSettings>) {
@@ -92,14 +93,20 @@ class Today extends SingletonAction<DateSettings> {
     }
   }
 
-  private render(key: Action<DateSettings>, now: Date) {
+  private render(key: Action<DateSettings>, now: Date, skipUnchanged = false) {
     if (key.isKey()) {
       key.getSettings()
         .then((settings) => {
           const styles = resolveStyles(settings, (warning) => streamDeck.logger.warn(warning));
-          return key.setImage(dateImage(now, styles));
+          const image = dateImage(now, styles);
+          if (skipUnchanged && this.lastImage.get(key) === image) return;
+          this.lastImage.set(key, image);
+          return key.setImage(image);
         })
-        .catch((error) => streamDeck.logger.error("Failed to display the date", error));
+        .catch((error) => {
+          this.lastImage.delete(key);
+          streamDeck.logger.error("Failed to display the date", error);
+        });
     }
   }
 }
