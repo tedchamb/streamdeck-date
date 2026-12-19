@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import streamDeck, {
-  action, SingletonAction, type Action, type DidReceiveSettingsEvent, type KeyDownEvent, type WillAppearEvent,
+  action, SingletonAction, type Action, type Device, type DidReceiveSettingsEvent, type KeyDownEvent, type WillAppearEvent,
   type WillDisappearEvent,
 } from "@elgato/streamdeck";
 import { calendarUrl, dateImage, millisecondsUntilMidnight, resolveCalendar, resolveStyles, type DateSettings } from "./date.ts";
@@ -136,7 +136,7 @@ class Clock extends SingletonAction<ClockSettings> {
 
   // Stream Deck disconnects devices while the computer sleeps but doesn't send willAppear again on
   // reconnect, so keys stay in `visible` and pause until their device is back.
-  refresh(force = false) {
+  refresh(force?: "all" | Pick<Device, "id">) {
     clearTimeout(this.timer);
     const now = new Date();
     let nextUpdate = Infinity;
@@ -147,7 +147,7 @@ class Clock extends SingletonAction<ClockSettings> {
       }
       const interval = key.clock.settings.showSeconds ? 1000 : 60000;
       const tick = Math.floor(now.getTime() / interval);
-      if (force || key.lastTick !== tick) {
+      if (key.lastTick !== tick || force === "all" || force?.id === key.action.device.id) {
         const svg = renderFace(key.clock.read(now), key.clock.settings);
         const image = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
         key.action.setImage(image)
@@ -168,7 +168,7 @@ streamDeck.actions.registerAction(today);
 const clock = new Clock();
 streamDeck.actions.registerAction(clock);
 streamDeck.system.onSystemDidWakeUp(() => today.refresh());
-streamDeck.system.onSystemDidWakeUp(() => clock.refresh(true));
-streamDeck.devices.onDeviceDidConnect(() => clock.refresh(true));
+streamDeck.system.onSystemDidWakeUp(() => clock.refresh("all"));
+streamDeck.devices.onDeviceDidConnect(({ device }) => clock.refresh(device));
 streamDeck.devices.onDeviceDidDisconnect(() => clock.refresh());
 streamDeck.connect();
