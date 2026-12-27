@@ -141,15 +141,15 @@ class Clock extends SingletonAction<ClockSettings> {
     this.refresh();
   }
 
-  // Stream Deck disconnects devices while the computer sleeps but doesn't send willAppear again on
-  // reconnect, so keys stay in `visible` and pause until their device is back.
+  // The app can show keys without a connected deck. Track visibility via willAppear/willDisappear
+  // and force a redraw on reconnect because Stream Deck may not send another willAppear.
   refresh(force?: "all" | Pick<Device, "id">) {
     clearTimeout(this.timer);
     const now = new Date();
     let nextUpdate = Infinity;
 
     for (const key of this.visible.values()) {
-      if (!key.action.isKey() || !key.action.device.isConnected) {
+      if (!key.action.isKey()) {
         continue;
       }
       const interval = key.clock.settings.showSeconds ? 1000 : 60000;
@@ -177,5 +177,4 @@ streamDeck.actions.registerAction(clock);
 streamDeck.system.onSystemDidWakeUp(() => today.refresh());
 streamDeck.system.onSystemDidWakeUp(() => clock.refresh("all"));
 streamDeck.devices.onDeviceDidConnect(({ device }) => clock.refresh(device));
-streamDeck.devices.onDeviceDidDisconnect(() => clock.refresh());
 streamDeck.connect();

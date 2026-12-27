@@ -17,13 +17,14 @@ async function loadPlugin() {
   type Action = {
     manifestId: string;
     onWillAppear(event: object): void;
+    onWillDisappear(event: object): void;
     onDidReceiveSettings(event: object): void;
   };
   type Connected = (event: { device: { id: string } }) => void;
   const actions = new Map<string, Action>();
   const wake: (() => void)[] = [];
   let connect: Connected;
-  let disconnect: () => void;
+  let disconnect: (() => void) | undefined;
   const sdk = {
     action: ({ UUID }: { UUID: string }) => (type: { prototype: Action }) => {
       type.prototype.manifestId = UUID;
@@ -42,13 +43,38 @@ async function loadPlugin() {
     Date, setTimeout, clearTimeout, Buffer,
     require: (name: string) => {
       if (name === "@elgato/streamdeck") return sdk;
-      if (name === "./face.ts") return { renderFace: () => "<svg/>" };
+      if (name === "./face.ts") return { renderFace: ({ time }: { time: string }) => `<svg>${time}</svg>` };
       return require(name);
     },
   });
 
-  return { actions, connect: connect!, disconnect: disconnect!, wake };
+  return { actions, connect: connect!, disconnect, wake };
 }
+
+test("the app shows a live clock before the deck connects and stops updating hidden keys", async (t) => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 0 });
+  const { actions } = await loadPlugin();
+  const clock = actions.get("io.github.tedchamb.date.clock")!;
+  const images: string[] = [];
+  const action = {
+    id: "preview", device: { id: "deck", isConnected: false },
+    isKey: () => true,
+    setImage: async (image: string) => {
+      images.push(Buffer.from(image.split(",")[1]!, "base64").toString());
+    },
+  };
+  clock.onWillAppear({ action, payload: { settings: {} } });
+  assert.deepEqual(images.splice(0), ["<svg>00:00:00</svg>"]);
+  t.mock.timers.tick(1000);
+  assert.deepEqual(images.splice(0), ["<svg>00:00:01</svg>"]);
+  clock.onDidReceiveSettings({ action, payload: { settings: { showSeconds: false } } });
+  assert.deepEqual(images.splice(0), ["<svg>00:00</svg>"]);
+  t.mock.timers.tick(59000);
+  assert.deepEqual(images.splice(0), ["<svg>00:01</svg>"]);
+  clock.onWillDisappear({ action });
+  t.mock.timers.tick(60000);
+  assert.deepEqual(images, []);
+});
 
 test("reconnecting a device repaints only its clocks and keeps other ticks scheduled", async (t) => {
   t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 0 });
@@ -74,9 +100,11 @@ test("reconnecting a device repaints only its clocks and keeps other ticks sched
   connect({ device: { id: "unrelated" } });
   assert.deepEqual(images.splice(0), []);
   minute.action.device.isConnected = false;
-  disconnect();
+  disconnect?.();
   t.mock.timers.tick(1000);
   assert.deepEqual(images.splice(0), ["second"]);
+  t.mock.timers.tick(59000);
+  assert.deepEqual(images.splice(0), ["minute", "second"]);
   minute.action.device.isConnected = true;
   connect({ device: minute.action.device });
   assert.deepEqual(images.splice(0), ["minute"]);
