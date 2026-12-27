@@ -88,7 +88,7 @@ For **Paper**, set the day to **98 px**. For **Violet**, turn on **Italic** for 
 
 ## UTC Clock
 
-New keys show 24-hour UTC with seconds, colons, and the date. Here's how to show local time in 12-hour format without seconds:
+New keys show 24-hour UTC with seconds, colons, and the date. Clocks stay live in the Stream Deck app even when your deck is disconnected. Here's how to show local time in 12-hour format without seconds:
 
 <p align="center">
   <img src="docs/clock-settings.png" width="420" alt="UTC Clock settings: computer's local time, 12-hour format, gold digits, seconds off, date and colons on">
